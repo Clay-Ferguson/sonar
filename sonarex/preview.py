@@ -39,7 +39,6 @@ from .reader import is_pdf, read_for_preview
 from .search import match_spans
 from .spec import SearchSpec
 from .style import (
-    CONTROL_BAR_PADDING,
     NAV_BUTTON_BG,
     NAV_GROUP_SPACING,
     PANE_GAP,
@@ -122,9 +121,7 @@ class PreviewPanel(QWidget):
         # Sits inside the right-hand pane rather than under the whole window,
         # so it reads as belonging to the file being shown above it — and so
         # dragging the splitter moves it with the pane it controls.
-        self.open_button = action_button(
-            "Open", selection_button_bg(), CONTROL_BAR_PADDING
-        )
+        self.open_button = action_button("Open", selection_button_bg())
         self.open_button.setToolTip(OPEN_TIP)
         # Nothing is selected at startup, and "Open" with no file would be a
         # button that silently does nothing.
@@ -142,11 +139,7 @@ class PreviewPanel(QWidget):
         # label is a picture, contrast under the picture outranks the color
         # coding — and secondary gray is a fair reading of it anyway, beside
         # the Open it is a variation on.
-        self.folder_button = icon_button(
-            QStyle.StandardPixmap.SP_DirIcon,
-            SECONDARY_BUTTON_BG,
-            CONTROL_BAR_PADDING,
-        )
+        self.folder_button = icon_button(QStyle.StandardPixmap.SP_DirIcon, SECONDARY_BUTTON_BG)
         self.folder_button.setToolTip(FOLDER_TIP)
         self.folder_button.setEnabled(False)
 
@@ -259,10 +252,10 @@ class PreviewPanel(QWidget):
     def _nav_button(self, pixmap: QStyle.StandardPixmap, tip: str) -> QPushButton:
         """One of the two match-stepping buttons, styled alike.
 
-        Square and icon-only, sized off the padding of the text buttons beside
-        it so the whole bar stays one height.
+        Square and icon-only, as tall as the text buttons beside it, so the
+        whole bar stays one height.
         """
-        button = icon_button(pixmap, NAV_BUTTON_BG, CONTROL_BAR_PADDING)
+        button = icon_button(pixmap, NAV_BUTTON_BG)
         button.setToolTip(tip)
         # Disabled until a file with matches is on screen, for the same reason
         # Open is: a button that silently does nothing is worse than a dim one.

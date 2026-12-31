@@ -9,13 +9,19 @@ package, which is what keeps it at the bottom of the import graph.
 from __future__ import annotations
 
 from PyQt6.QtCore import QSize
-from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPalette
+from PyQt6.QtGui import QFont, QFontDatabase, QIcon, QPalette
 from PyQt6.QtWidgets import (
     QApplication,
     QPushButton,
     QStyle,
 )
-from windowchrome import DIVIDER_BORDER
+from windowchrome import (
+    BUTTON_NEUTRAL,
+    BUTTON_PADDING,
+    BUTTON_PRIMARY,
+    DIVIDER_BORDER,
+    button_style,
+)
 
 from . import UI_POINT_SIZE
 
@@ -33,14 +39,13 @@ MIN_SEPARATION = 6
 # neutral gray of anything sitting beside one (Cancel, Close). Light text works
 # on both, so these are defined outright rather than derived from the palette
 # the way the window surface is.
-PRIMARY_BUTTON_BG = "#4a6f45"
-SECONDARY_BUTTON_BG = "#5a5a5a"
-BUTTON_FG = "#f0f2ef"
+PRIMARY_BUTTON_BG = BUTTON_PRIMARY
+SECONDARY_BUTTON_BG = BUTTON_NEUTRAL
 
 # The default padding of a button made by `action_button()`, and so the shape
-# every full-size button in the app takes unless it asks for another. Wider
-# than a stock QPushButton's on purpose — the labels want room around them.
-ACTION_BUTTON_PADDING = "8px 24px"
+# every button in the app takes unless its size is fixed. windowchrome's, so
+# the buttons match the other apps'.
+ACTION_BUTTON_PADDING = BUTTON_PADDING
 
 # Match highlighting in the preview. Both halves are pinned rather than derived
 # from the palette, and they have to be set together: the background has to stay
@@ -66,7 +71,7 @@ NAV_BUTTON_BG = "#41648c"
 # color is what says so. Read from the palette rather than pinned to Yaru's
 # orange so it keeps matching the list on any theme.
 #
-# Below this lightness the light BUTTON_FG still reads on it; a pale highlight
+# Below this lightness the light BUTTON_TEXT still reads on it; a pale highlight
 # is darkened until it does, which costs the exact match but keeps the label
 # legible — a theme whose highlight is nearly white would otherwise give a
 # button with invisible text.
@@ -76,10 +81,6 @@ MAX_SELECTION_LIGHTNESS = 150
 # others are matched to. Kept here rather than read off the live button: the
 # dialogs need the measurement before (and without) the main window.
 ACTION_BUTTON_TEXT = "Search"
-
-# The control bar under the preview is secondary to the header, so its
-# button is padded more modestly than the Search button.
-CONTROL_BAR_PADDING = "5px 16px"
 
 # Inside the match-navigation group — the two arrows and the counter they
 # move — in pixels. Tighter than the layout's own spacing between unrelated
@@ -125,38 +126,12 @@ RESULT_ITEM_PADDING = "4px 6px"
 
 
 def action_button_style(background: str, padding: str = "0px") -> str:
-    """Qt stylesheet for a header button of the given background color.
-
-    Styling a button at all opts it out of the native style's rendering —
-    including its hover and pressed feedback — so those states have to be
-    restated here or the button would look inert to click. Both are derived
-    from `background`, so each button's color stays a single value.
-
-    The border is explicit for the same reason: with a stylesheet applied,
-    Fusion no longer draws its own frame, and without one the button reads as
-    a flat colored rectangle rather than a control.
+    """windowchrome's shared button look (README §16) in the given color.
 
     `padding` defaults to none, for a button whose size is set explicitly;
     padding on top of a fixed size would only squeeze the content.
     """
-    base = QColor(background)
-    return f"""
-        QPushButton {{
-            background-color: {background};
-            color: {BUTTON_FG};
-            border: 1px solid {base.darker(125).name()};
-            border-radius: 4px;
-            padding: {padding};
-            font-weight: bold;
-        }}
-        QPushButton:hover {{ background-color: {base.lighter(115).name()}; }}
-        QPushButton:pressed {{ background-color: {base.darker(115).name()}; }}
-        QPushButton:disabled {{
-            background-color: {base.darker(150).name()};
-            color: {QColor(BUTTON_FG).darker(180).name()};
-            border-color: {base.darker(160).name()};
-        }}
-    """
+    return button_style(background, padding=padding)
 
 
 def selection_button_bg() -> str:
@@ -229,7 +204,7 @@ def action_button(
     The defaults are the common case: the neutral secondary gray at the full
     header padding. Pass `background` for a button with a role of its own
     (`PRIMARY_BUTTON_BG`, `NAV_BUTTON_BG`, `selection_button_bg()`) and
-    `padding` where a denser row wants it (`CONTROL_BAR_PADDING`).
+    `padding` only for a button whose size is fixed ("0px").
 
     `uniform` additionally freezes the button to the shared action size, for
     a row where differing label widths would otherwise show — see
@@ -267,21 +242,18 @@ def _icon_size(icon: QIcon, limit: int) -> QSize:
 def icon_button(
     pixmap: QStyle.StandardPixmap,
     background: str = SECONDARY_BUTTON_BG,
-    padding: str = ACTION_BUTTON_PADDING,
 ) -> QPushButton:
     """A square, icon-only button that stands as tall as the text ones beside it.
 
-    `padding` is the padding of those *neighbors* — `CONTROL_BAR_PADDING` for
-    the row under the preview — and is measured rather than applied: it is
-    what makes the heights match, while putting 16px of it inside a square
-    holding one glyph would only squeeze the glyph out. The button is then
-    fixed to that height in both directions, which is what makes it a square.
+    It is fixed to the height of a text button in both directions, which is
+    what makes it a square, and takes no padding: 20px of it either side of
+    one glyph would only squeeze the glyph out.
 
     The icon is Qt's, drawn from the desktop's own theme, so the folder on the
     button is the folder the file manager itself uses. `_icon_size` decides
     how big it is drawn.
     """
-    side = _text_button_size(padding).height()
+    side = action_button_size().height()
     button = QPushButton()
     button.setStyleSheet(action_button_style(background))
     button.setAutoDefault(False)
