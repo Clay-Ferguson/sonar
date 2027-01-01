@@ -12,10 +12,12 @@ from __future__ import annotations
 import re
 
 import pytest
+from PyQt6.QtGui import QColor, QPalette
+from PyQt6.QtWidgets import QApplication
 from windowchrome import MarkdownView, heading_slugs
 from windowchrome.markdowndialog import _WINDOWS, close_markdown_windows
 
-from sonarex.help import DOCS_DIR
+from sonarex.help import DOCS_DIR, show_query_syntax, show_user_guide
 from sonarex.window import MainWindow
 
 # [text](target) — enough for these documents, which have no reference-style
@@ -155,6 +157,24 @@ def test_the_guide_renders_its_images_without_sideways_scrolling(qtbot, tmp_path
 
     dialog = next(iter(_WINDOWS.values()))
     assert dialog.view.horizontalScrollBar().maximum() == 0
+
+
+@pytest.mark.parametrize("show", [show_query_syntax, show_user_guide])
+def test_a_help_window_is_black_on_white_on_a_dark_theme(qtbot, show):
+    before = QPalette(QApplication.palette())
+    dark = QPalette(QColor("#3a3a3a"), QColor("#2a2a2a"))
+    dark.setColor(QPalette.ColorRole.Base, QColor("#2a2a2a"))
+    QApplication.setPalette(dark)
+    try:
+        show()
+        (dialog,) = _WINDOWS.values()
+        # What is painted, not only the palette: a corner of the page's margin.
+        page = dialog.view.viewport().grab().toImage()
+        assert page.pixelColor(3, 3) == QColor("white")
+        assert dialog.view.palette().color(QPalette.ColorRole.Text) == QColor("black")
+    finally:
+        close_markdown_windows()
+        QApplication.setPalette(before)
 
 
 def paragraph_heights(view):

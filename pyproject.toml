@@ -9,7 +9,7 @@ dependencies = [
     "windowchrome",
 ]
 
-# `windowchrome` is not on PyPI and deliberately not on GitHub either: it is
+# `windowchrome` is not on PyPI. It has a GitHub repository of its own, is
 # developed beside this project and consumed from the sibling directory. The
 # checkout has to sit next to this one — `../windowchrome` — or `uv run` fails
 # with an unresolved path dependency. `editable` so an edit there is picked up

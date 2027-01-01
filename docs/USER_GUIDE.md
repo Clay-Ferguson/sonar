@@ -12,11 +12,16 @@ This guide covers everything the window does. For the configuration file in deta
 
 - [Before you start](#before-you-start)
 - [Installing Sonar](#installing-sonar)
+  - [Running from the Sonar folder instead](#running-from-the-sonar-folder-instead)
 - [Starting Sonar](#starting-sonar)
 - [The window at a glance](#the-window-at-a-glance)
 - [Running a search](#running-a-search)
 - [Query syntax](#query-syntax)
 - [Finding near matches](#finding-near-matches)
+  - [The first letter always has to be right](#the-first-letter-always-has-to-be-right)
+  - [It applies to the whole query](#it-applies-to-the-whole-query)
+  - [What it costs](#what-it-costs)
+  - [Two things it does not change](#two-things-it-does-not-change)
 - [Searching file and folder names](#searching-file-and-folder-names)
 - [The results list](#the-results-list)
 - [The preview pane](#the-preview-pane)
@@ -25,8 +30,18 @@ This guide covers everything the window does. For the configuration file in deta
 - [Opening a file in your editor](#opening-a-file-in-your-editor)
 - [Opening the folder a file is in](#opening-the-folder-a-file-is-in)
 - [Searching inside archives](#searching-inside-archives)
+  - [How deep to look inside them](#how-deep-to-look-inside-them)
+  - [Things worth knowing](#things-worth-knowing)
+  - [Why it is off by default](#why-it-is-off-by-default)
 - [The Options menu](#the-options-menu)
 - [The Settings dialog](#the-settings-dialog)
+  - [Include only these files (empty = search everything)](#include-only-these-files-empty--search-everything)
+  - [Skip these files and folders](#skip-these-files-and-folders)
+  - [Search inside archives](#search-inside-archives)
+  - [How deep to look inside them](#how-deep-to-look-inside-them-1)
+  - [Find near matches](#find-near-matches)
+  - [The Open command](#the-open-command)
+  - [If the config file is broken](#if-the-config-file-is-broken)
 - [The Help windows](#the-help-windows)
 - [Keyboard and mouse](#keyboard-and-mouse)
 - [Messages you may see](#messages-you-may-see)
@@ -37,14 +52,7 @@ This guide covers everything the window does. For the configuration file in deta
 
 ## Before you start
 
-Sonar runs on Linux and needs two things installed:
-
-| Requirement | Why | Install |
-|---|---|---|
-| **ugrep** | does all the searching; Sonar refuses to start without it | `sudo apt install ugrep` |
-| **uv** | builds the Python environment when you launch | [docs.astral.sh/uv](https://docs.astral.sh/uv/) |
-
-`uv` pulls in PyQt6 and PyYAML by itself the first time you run — there is nothing else to install and nothing to activate.
+Sonar runs on Linux and needs **ugrep**, which does all the searching; Sonar refuses to start without it. The Debian package described below installs it for you. To install it yourself, run `sudo apt install ugrep`.
 
 One optional extra:
 
@@ -62,7 +70,7 @@ The easiest way is the Debian package. If you have a `sonarex_…_all.deb` file,
 sudo apt install ./sonarex_0.1.0_all.deb
 ```
 
-`apt` fetches everything Sonar needs along with it, ugrep included. To build the package yourself, run `packaging/build-deb.sh` in the Sonar folder; the file lands in `dist/`.
+`apt` fetches everything Sonar needs along with it, ugrep included. To build the package yourself, see [Packaging](DEVELOPER_GUIDE.md#packaging) in the Developer Guide.
 
 Afterwards, "Sonar" appears in your application grid, dock and alt-tab like any other app. Launched that way it opens on your current working directory, with the folder row editable as always.
 
@@ -70,13 +78,7 @@ To remove it, run `sudo apt remove sonarex`. Your settings are untouched.
 
 ### Running from the Sonar folder instead
 
-The package is the only way to install Sonar. If you'd rather run it straight from its folder — to work on it, say — there's nothing to install: you just need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). If you don't have `uv`:
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-Run that way, Sonar won't appear in your application launcher — that entry comes with the package.
+The package is the only way to install Sonar. If you'd rather run it straight from its folder — to work on it, say — see [Getting started](DEVELOPER_GUIDE.md#getting-started) in the Developer Guide. Run that way, Sonar won't appear in your application launcher — that entry comes with the package.
 
 ---
 

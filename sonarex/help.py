@@ -6,8 +6,8 @@ the help says means editing markdown, not Python, and the same two files
 serve as the repository's documentation and as the app's.
 
 Kept out of `window.py` so neither file has to know much about the other: it
-imports only `style`, which sits below everything, so `window` -> `help`
-never becomes a cycle.
+imports nothing from the package but its name, so `window` -> `help` never
+becomes a cycle.
 """
 
 from __future__ import annotations
@@ -15,10 +15,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from PyQt6.QtWidgets import QWidget
-from windowchrome import MarkdownDialog, apply_frame, apply_scrollbars, show_markdown
+from windowchrome import MarkdownDialog, show_markdown
 
 from . import APP_NAME
-from .style import SCROLLBAR_HANDLE, action_button
 
 # `docs/` sits beside the package, not inside it. That is safe rather than
 # lucky: `pyproject.toml` sets `package = false` and `start.sh` runs the app
@@ -31,26 +30,17 @@ DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 
 
 def _open(name: str, title: str, parent: QWidget | None) -> MarkdownDialog:
-    """Show one of the documents, styled like the rest of the app."""
-    dialog = show_markdown(
+    """Show one of the documents, or raise its window if it is open already.
+
+    `shared_look` is the whole of the styling: the frame, the scroll bars, the
+    buttons and a black-on-white page, the same as in our other apps.
+    """
+    return show_markdown(
         DOCS_DIR / name,
         parent,
         title=f"{APP_NAME} — {title}",
-        # Every button in this app comes from `action_button`, and this is the
-        # one place that factory is handed *out* — the dialog lives in
-        # windowchrome, which has no opinion about button color, and a plain
-        # QPushButton would come out wearing the desktop theme.
-        button_factory=lambda text: action_button(text, uniform=True),
+        shared_look=True,
     )
-    # The same title bar and border as every other window. `show_markdown()`
-    # has already shown the dialog; `apply_frame()` re-shows it framed, and on
-    # a dialog that was already open (it is raised, not rebuilt) hands back
-    # the frame it has.
-    apply_frame(dialog)
-    # The wider scroll bars the rest of the app uses. `.view` is public for
-    # exactly this: styling the button factory cannot reach.
-    apply_scrollbars(dialog.view, handle=SCROLLBAR_HANDLE)
-    return dialog
 
 
 def show_query_syntax(parent: QWidget | None = None) -> None:

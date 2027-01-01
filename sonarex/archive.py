@@ -65,10 +65,11 @@ EXTRACT_FORMAT = "--format=%z%s%O%~"
 # it to be confused with.
 LEVEL_SEPARATOR = ":"
 
-# Seconds. Extraction is synchronous, on the GUI thread, for the same reason
-# `match_spans` is: at the preview's size cap it is a few tens of milliseconds.
-# The ceiling is here because a pathological archive should cost a missing
-# preview, not a frozen window.
+# Seconds to wait for ugrep to be gone once `extract` has killed it. This does
+# not limit the extraction itself, which is synchronous, on the GUI thread, for
+# the same reason `match_spans` is: at the preview's size cap it is a few tens of
+# milliseconds. An archive that kept ugrep busy for long without output would
+# hold the window up for as long.
 EXTRACT_TIMEOUT = 20
 
 # How much of ugrep's output to take per read. Big enough that the preview's

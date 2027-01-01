@@ -18,7 +18,8 @@
 #   /usr/lib/sonarex/sonarex/                     the app
 #   /usr/lib/sonarex/windowchrome/                copy of ../windowchrome
 #   /usr/lib/sonarex/docs/                        HELP.md, USER_GUIDE.md,     }  found through
-#                                                 CONFIG.md and img/          }  help.DOCS_DIR
+#                                                 CONFIG.md, img/ and         }  help.DOCS_DIR
+#                                                 DEVELOPER_GUIDE.md          }
 #   /usr/share/applications/sonarex.desktop       menu entry
 #   /usr/share/icons/hicolor/*/apps/sonarex.png   themed icon, every size
 #
@@ -96,10 +97,11 @@ copy_tree "$ROOT/sonarex" "$LIB/sonarex"
 copy_tree "$WINDOWCHROME" "$LIB/windowchrome"
 
 # docs/ ships because it is *runtime* content, not just repository
-# documentation: Options > Help renders HELP.md and USER_GUIDE.md straight from
-# here (help.DOCS_DIR resolves docs/ beside the package). Everything in it comes
-# along — CONFIG.md because the User Guide links to it and those links work in
-# the dialog, img/ because the guide embeds screenshots by relative path.
+# documentation: Options > Query Syntax and Options > User Guide render HELP.md
+# and USER_GUIDE.md straight from here (help.DOCS_DIR resolves docs/ beside the package). Everything in it comes
+# along — CONFIG.md and DEVELOPER_GUIDE.md because the User Guide links to them
+# and those links work in the dialog, img/ because the guide embeds screenshots
+# by relative path.
 copy_tree "$ROOT/docs" "$LIB/docs"
 
 install -m 644 "$ROOT/LICENSE.md" "$STAGE/usr/share/doc/$PACKAGE/copyright"

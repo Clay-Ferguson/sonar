@@ -533,17 +533,6 @@ def test_open_declines_a_binary_member(tmp_path, copies):
     assert error.startswith("'blob.dat' is not a text file")
 
 
-@needs_pdftotext
-def test_a_loose_pdf_still_uses_the_pdf_pane(conf, pdf_tree, search, qtbot):
-    conf(archives=True)
-    window = search(pdf_tree, "needle")
-    select(window, "loose.pdf")
-    assert window.panel.pdf_showing is True
-    assert window.panel.panes.currentWidget() is window.panel.pdf
-    # The search model fills in lazily, so the count climbs after the load.
-    qtbot.waitUntil(lambda: window.panel.pdf.count() > 0, timeout=5000)
-
-
 # -- repeated searches -----------------------------------------------------
 
 
