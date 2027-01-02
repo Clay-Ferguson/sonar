@@ -24,7 +24,14 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from windowchrome import apply_frame, apply_menus, apply_scrollbars, close_markdown_windows
+from windowchrome import (
+    apply_comboboxes,
+    apply_frame,
+    apply_menus,
+    apply_scrollbars,
+    apply_text_fields,
+    close_markdown_windows,
+)
 
 from . import APP_NAME, messages
 from .archive import Hit, member_levels, parse_result_line
@@ -138,6 +145,7 @@ class MainWindow(QMainWindow):
 
         # --- query row ---------------------------------------------------
         self.query_edit = QLineEdit()
+        apply_text_fields(self.query_edit)
         self.query_edit.returnPressed.connect(self.start_search)
         # Enter anywhere in the window runs the search rather than activating
         # whichever button holds focus — `action_button()` clears autoDefault
@@ -161,6 +169,7 @@ class MainWindow(QMainWindow):
         self.mode_combo.addItems([MODE_CONTENT, MODE_NAMES])
         self.mode_combo.setCurrentText(MODE_CONTENT)
         self.mode_combo.setToolTip(MODE_TIP)
+        apply_comboboxes(self.mode_combo)
         self.mode_combo.setFixedHeight(row_height)
         self.mode_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
@@ -173,6 +182,7 @@ class MainWindow(QMainWindow):
 
         # --- folder row --------------------------------------------------
         self.folder_edit = QLineEdit(folder)
+        apply_text_fields(self.folder_edit)
         self.folder_edit.setFixedHeight(row_height)
         self.folder_edit.returnPressed.connect(self.start_search)
         # Square, at the shared row height: with only an ellipsis on it there

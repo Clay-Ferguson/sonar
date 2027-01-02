@@ -32,7 +32,14 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from windowchrome import apply_checkboxes, apply_frame, apply_scrollbars
+from windowchrome import (
+    apply_checkboxes,
+    apply_comboboxes,
+    apply_frame,
+    apply_scrollbars,
+    apply_text_fields,
+    text_area_background,
+)
 
 from . import APP_NAME, messages
 from .config import (
@@ -107,7 +114,10 @@ class PatternEdit(QPlainTextEdit):
         # the "one per line" rule the whole field is built on unreadable.
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.setTabChangesFocus(True)  # Tab moves on rather than inserting one
-        apply_scrollbars(self, handle=SCROLLBAR_HANDLE)
+        # windowchrome's shared field look (README §15), and its fill for the
+        # scroll bars' groove. Before the height, which counts its padding.
+        apply_text_fields(self)
+        apply_scrollbars(self, text_area_background(), SCROLLBAR_HANDLE)
         self.setFixedHeight(self._height_for_lines())
 
     def _height_for_lines(self) -> int:
@@ -125,7 +135,11 @@ class PatternEdit(QPlainTextEdit):
         """
         metrics = QFontMetrics(self.font())
         margin = int(self.document().documentMargin())
-        return metrics.lineSpacing() * VISIBLE_LINES + margin + 2 * self.frameWidth()
+        # Not `frameWidth()`: on a styled field that is the horizontal edge and
+        # padding, which is more than the vertical.
+        edges = self.contentsMargins()
+        chrome = margin + edges.top() + edges.bottom()
+        return metrics.lineSpacing() * VISIBLE_LINES + chrome
 
 
 class SettingsDialog(QDialog):
@@ -312,6 +326,7 @@ class SettingsDialog(QDialog):
         """
         self._begin_section(label, tooltip)
         edit = QLineEdit(value)
+        apply_text_fields(edit)
         edit.setFont(mono_font())
         edit.setToolTip(tooltip)
         edit.setFixedHeight(action_button_size().height())
@@ -360,6 +375,7 @@ class SettingsDialog(QDialog):
         combo.addItems(options)
         combo.setCurrentIndex(max(0, min(len(options) - 1, value - base)))
         combo.setToolTip(tooltip)
+        apply_comboboxes(combo)
         # Matched to the buttons, like the single-line fields, so the controls
         # in this dialog are all one height.
         combo.setFixedHeight(action_button_size().height())
